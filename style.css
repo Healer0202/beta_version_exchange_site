@@ -1,0 +1,167 @@
+   /* Основной фон всей страницы */
+    .stApp {
+        background-image: url(https://i.pinimg.com/webp/1200x/da/f2/86/daf286935aafe70d48767d74e0c9bdae.webp);
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+    }
+    
+    /* Фон для контейнеров и карточек (полупрозрачный) */
+    .stMarkdown, .stTextInput, .stButton, .stForm, .stTabs {
+        background-color: rgba(144, 168, 186, 0.85);
+        border-radius: 15px;
+        padding: 10px;
+        margin: 5px 0;
+    }   
+    
+    /* Заголовки */
+    h1, h2, h3 {
+        color: #2c3e50;
+        font-family: 'Segoe UI', 'Roboto', sans-serif;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    /* Кнопки */
+    .stButton button {
+        background-color: #4CAF50;
+        color: white;
+        font-weight: bold;
+        border-radius: 12px;
+        border: none;
+        padding: 10px 24px;
+        transition: 0.3s;
+    }
+    .stButton button:hover {
+        background-color: #45a049;
+        transform: scale(1.02);
+        cursor: pointer;
+    }
+    
+    /* Поля ввода */
+    .stTextInput input, .stTextArea textarea, .stSelectbox select {
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        padding: 8px;
+    }
+    
+    /* Боковые панели (если есть) */
+    .stSidebar {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+    }
+    
+    /* Сообщения об успехе/ошибке */
+    .stSuccess {
+        background-color: #d4edda;
+        color: #155724;
+        border-radius: 10px;
+    }
+    .stError {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-radius: 10px;
+    }
+    
+    /* Контейнеры (карточки) */
+    .stContainer {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+header, .main-header, .stApp > header {
+    display: none !important;
+}
+.block-container {
+    padding-top: 0rem !important;
+    padding-bottom: 0rem !important;
+    margin-top: 0rem !important;
+}
+.css-1d391kg, .stApp {
+    padding-top: 0rem !important;
+    margin-top: 0px;
+}
+h1, h2, h3, .stMarkdown h1, .stMarkdown h2 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+/* Центрирование формы входа */
+section.main > div > div > div > div > div > div {
+    text-align: center;
+}
+
+/* Поля ввода — по центру с ограниченной шириной
+.stTextInput {
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+} */
+
+/* Кнопка — по центру */
+.stButton button {
+    display: block;
+    margin: 20px auto 0 auto;
+    background-color: #4CAF50;
+    color: white;
+    font-weight: bold;
+    border-radius: 12px;
+    border: none;
+    padding: 10px 24px;
+    transition: 0.3s;
+    display: block;
+    margin: 0 auto;
+
+}
+
+/* Заголовок внутри вкладки */
+h3, .stSubheader {
+    text-align: center;
+}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap');
+
+.main-title {
+    text-align: center;
+    font-family: 'PF Adamant Sans Pro';
+    color: #0c0c0c;
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    letter-spacing: -0.5px;
+}
+.sub-title {
+    text-align: center;
+    font-family: 'PF Adamant Sans Pro';
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: #4a627a;
+    margin-top: -10px;
+    margin-bottom: 2rem;
+}
+/* Убираем фон и отступы у родительского контейнера заголовка */
+div:has(> .main-title) {
+    background-color: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Дополнительно — убираем фон у самого заголовка */
+.main-title, .sub-title {
+    background-color: transparent !important;
+    padding: 0 !important;
+    margin: 0 0 0.5rem 0 !important;
+    border-radius: 0 !important;
+}
+/* Убираем отступы у заголовка "Лента" */
+.stHeader, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Убираем отступы у всех блоков перед заголовком */
+div[data-testid="stVerticalBlock"] > div:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}

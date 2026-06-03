@@ -23,11 +23,12 @@ def init_db():
             name TEXT NOT NULL,
             phone TEXT NOT NULL,
             password TEXT NOT NULL,
+            is_admin INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     
-    # Таблица вещей (добавляем поле photo)
+    # Таблица вещей
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +71,15 @@ def init_db():
         )
     ''')
     
+    # Создаём админа, если его нет
+    cursor.execute('SELECT id FROM users WHERE login = "admin"')
+    if not cursor.fetchone():
+        hashed_password = hashlib.sha256("admin".encode()).hexdigest()
+        cursor.execute('''
+            INSERT INTO users (login, name, phone, password, is_admin)
+            VALUES (?, ?, ?, ?, ?)
+        ''', ("admin", "Администратор", "000", hashed_password, 1))
+    
     conn.commit()
     conn.close()
 
@@ -80,8 +90,8 @@ def register_user(login, name, phone, password):
     try:
         hashed_password = hashlib.sha256(password.encode()).hexdigest()
         cursor.execute('''
-            INSERT INTO users (login, name, phone, password)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO users (login, name, phone, password, is_admin)
+            VALUES (?, ?, ?, ?, 0)
         ''', (login, name, phone, hashed_password))
         conn.commit()
         return True, "Регистрация успешна!"
@@ -95,57 +105,64 @@ def login_user(login, password):
     cursor = conn.cursor()
     hashed_password = hashlib.sha256(password.encode()).hexdigest()
     cursor.execute('''
-        SELECT id, login, name, phone FROM users
+        SELECT id, login, name, phone, is_admin FROM users
         WHERE login = ? AND password = ?
     ''', (login, hashed_password))
     user = cursor.fetchone()
     conn.close()
     if user:
-        return True, {"id": user[0], "login": user[1], "name": user[2], "phone": user[3]}
+        return True, {
+            "id": user[0], 
+            "login": user[1], 
+            "name": user[2], 
+            "phone": user[3],
+            "is_admin": user[4]
+        }
     else:
         return False, None
 
 def get_user_by_id(user_id):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute('SELECT id, login, name, phone FROM users WHERE id = ?', (user_id,))
+    cursor.execute('SELECT id, login, name, phone, is_admin FROM users WHERE id = ?', (user_id,))
     user = cursor.fetchone()
     conn.close()
     if user:
-        return {"id": user[0], "login": user[1], "name": user[2], "phone": user[3]}
+        return {
+            "id": user[0], 
+            "login": user[1], 
+            "name": user[2], 
+            "phone": user[3],
+            "is_admin": user[4]
+        }
     return None
 
 def get_all_users():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute('SELECT id, login, name, phone FROM users')
+    cursor.execute('SELECT id, login, name, phone, is_admin FROM users')
     users = cursor.fetchall()
     conn.close()
     return users
 
 # ---------- ФУНКЦИИ ДЛЯ РАБОТЫ С ФОТО ----------
 def save_photo(uploaded_file, item_id):
-    """Сохраняет загруженное фото и возвращает путь"""
     if uploaded_file is None:
         return None
     
-    # Получаем расширение файла
     file_extension = os.path.splitext(uploaded_file.name)[1].lower()
     if file_extension not in ['.jpg', '.jpeg', '.png', '.gif']:
         return None
     
-    # Создаём имя файла
     filename = f"{item_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{file_extension}"
     filepath = os.path.join(UPLOAD_FOLDER, filename)
     
-    # Сохраняем файл
     with open(filepath, 'wb') as f:
         f.write(uploaded_file.getbuffer())
     
     return f"uploads/{filename}"
 
 def delete_photo(photo_path):
-    """Удаляет фото при удалении заявки"""
     if photo_path:
         full_path = os.path.join(os.path.dirname(__file__), photo_path)
         if os.path.exists(full_path):
@@ -287,11 +304,41 @@ def close_my_item(item_id, user_id):
     conn.close()
     return True, "Заявка закрыта"
 
+def admin_delete_item(item_id, admin_id):
+    """Удаляет любую вещь (только для админа)"""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    
+    # Проверяем, что пользователь - админ
+    cursor.execute('SELECT is_admin FROM users WHERE id = ?', (admin_id,))
+    user = cursor.fetchone()
+    
+    if not user or user[0] != 1:
+        conn.close()
+        return False, "Нет прав администратора"
+    
+    # Получаем путь к фото
+    cursor.execute('SELECT photo FROM items WHERE id = ?', (item_id,))
+    result = cursor.fetchone()
+    photo_path = result[0] if result else None
+    
+    cursor.execute('DELETE FROM items WHERE id = ?', (item_id,))
+    deleted = cursor.rowcount > 0
+    
+    if deleted and photo_path:
+        delete_photo(photo_path)
+    
+    if deleted:
+        cursor.execute('DELETE FROM bookings WHERE item_id = ?', (item_id,))
+    
+    conn.commit()
+    conn.close()
+    return deleted, "Объявление удалено администратором"
+
 def delete_my_item(item_id, user_id):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     
-    # Получаем путь к фото перед удалением
     cursor.execute('SELECT photo FROM items WHERE id = ? AND user_id = ?', (item_id, user_id))
     result = cursor.fetchone()
     photo_path = result[0] if result else None
